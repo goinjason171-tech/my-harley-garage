@@ -1,0 +1,9 @@
+{
+  "name": "My Harley Garage",
+  "short_name": "Harley Garage",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111315",
+  "theme_color": "#17191c",
+  "description": "Harley maintenance, diagnostics, parts and expense tracker"
+}
