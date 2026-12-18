@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101214"><link rel="manifest" href="manifest.webmanifest">
+<title>My Harley Garage</title>
+<style>
+:root{--bg:#0b0d0f;--panel:#1b1f23;--line:#555d64;--txt:#f7f7f5;--muted:#c4c9cd;--accent:#f36c21;--scale:1}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#15181b,#08090a);color:var(--txt);font:calc(18px * var(--scale))/1.6 system-ui,sans-serif;padding-bottom:92px}
+header{padding:19px 16px;background:linear-gradient(135deg,#292d31,#111315);position:sticky;top:0;z-index:5;border-bottom:3px solid var(--accent)}
+h1{font-size:calc(25px * var(--scale));margin:0;letter-spacing:.035em;text-transform:uppercase}
+header small,.muted{color:var(--muted)}header small{display:block;margin-top:5px}
+main{padding:18px 14px 28px;max-width:850px;margin:auto}
+.card{background:linear-gradient(145deg,#22272b,#15181b);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:19px;margin:0 0 20px;box-shadow:0 5px 16px #0005}
+h2{font-size:calc(22px * var(--scale));line-height:1.35;margin:0 0 17px;padding-bottom:10px;border-bottom:1px solid #42484d}
+h3{font-size:calc(18px * var(--scale));margin:21px 0 11px;line-height:1.4}
+p{margin:10px 0 16px;line-height:1.75}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 20px}
+.stat{background:linear-gradient(145deg,#343a40,#202428);border:1px solid #555d64;border-top:3px solid var(--accent);padding:16px;border-radius:11px;min-height:98px}
+.stat b{display:block;font-size:calc(23px * var(--scale));margin-top:5px}
+.stat-label{font-size:calc(14px * var(--scale));color:var(--muted)}
+button{background:var(--accent);border:0;border-radius:10px;padding:12px 14px;font-size:calc(16px * var(--scale));font-weight:750;color:#17191c;margin:5px 4px 5px 0;min-height:46px;box-shadow:0 2px 0 #913b12}
+button.alt{background:linear-gradient(135deg,#687078,#3c4349);color:white;box-shadow:0 2px 0 #252a2e}
+input,textarea,select{width:100%;background:#11181d;color:white;border:1px solid #687783;border-radius:9px;padding:12px;font:inherit;margin:7px 0 14px;min-height:48px;line-height:1.5}
+textarea{min-height:100px}
+label{display:block;color:var(--muted);font-size:calc(14px * var(--scale));font-weight:700;margin:12px 0 4px;line-height:1.5}
+.item{padding:15px 2px;margin-top:5px;border-bottom:1px solid var(--line);line-height:1.7}
+.item p{margin:9px 0 5px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111315;display:flex;justify-content:space-around;border-top:2px solid var(--accent);padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:none;color:#e0e5e9;font-size:12px;padding:7px 2px;margin:0;min-height:48px;flex:1;box-shadow:none}
+nav button.on{color:#ff9259;background:#292d31;border-radius:9px}
+.hide{display:none}.small{font-size:calc(13px * var(--scale));line-height:1.7}
+.texttools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.texttools button{min-height:35px;padding:5px 11px}
+.progress{height:12px;background:#0d1114;border-radius:15px;overflow:hidden;margin:12px 0 17px}
+.progress div{height:100%;background:var(--accent);width:0}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:15px}
+.quick button{margin:0;width:100%;min-height:60px;line-height:1.4;border:1px solid #ff9a5c}
+.warning{border-color:#bd842d;border-left-color:#ff9b28;color:#ffe4b4;background:linear-gradient(145deg,#382819,#211912)}
+@media(min-width:600px){main{padding:24px}.card{padding:22px;margin-bottom:23px}.grid{gap:14px}}
+@media print{nav,.texttools,button{display:none!important}body{background:white;color:black}.card{background:white;color:black}}
+</style></head><body>
+<header><h1>🛠 My Harley Garage</h1><small>1996 Harley-Davidson FLHTCI · Magneti Marelli EFI</small>
+<div class="texttools"><span class="small">Text size</span><button class="alt" onclick="adjustText(-.1)">A−</button><button class="alt" onclick="adjustText(.1)">A+</button><button class="alt" onclick="resetText()">Reset</button></div></header>
+<main>
+<section id="home">
+<div class="card"><h2>🏁 Garage dashboard</h2><p class="small muted">Your motorcycle's service, parts, diagnostics and rebuild records in one place.</p>
+<div class="grid">
+<div class="stat"><span class="stat-label">Recorded spending</span><b id="total">$0</b></div><div class="stat"><span class="stat-label">Parts in catalog</span><b id="pc">0</b></div>
+<div class="stat"><span class="stat-label">Service jobs</span><b id="sc">0</b></div><div class="stat"><span class="stat-label">Diagnostic tests</span><b id="dc">0</b></div>
+</div></div>
+<div class="card warning"><b>⚠ Fuel safety reminder</b><p class="small">Do not energize the fuel pump, crank, or start the motorcycle while a fuel leak is present. Verify the system is dry before operation.</p></div>
+<div class="card"><h2>Quick access</h2><div class="quick"><button onclick="tab('maintenance')">🗓 Maintenance</button><button onclick="tab('efi')">⚡ EFI diagnostics</button><button onclick="tab('parts')">⚙ Parts catalog</button><button onclick="tab('rebuild')">🔩 Engine rebuild</button><button onclick="tab('service')">🔧 Service log</button><button onclick="tab('costs')">💰 Expenses</button></div></div>
+<div class="card"><h2>Maintenance progress</h2><div id="homeProgress" class="muted small">Checklist progress</div><div class="progress"><div id="homeBar"></div></div><p class="small muted">Track maintenance intervals in the planner. Confirm intervals against the correct Harley-Davidson service manual.</p></div>
+<div class="card"><h2>Recent service</h2><div id="recentService">No service entries yet.</div><button onclick="tab('service')">Open service log</button></div>
+<div class="card"><h2>💾 Backup & restore</h2><p class="small muted">Records are stored in this browser on this phone. Export a backup regularly, especially before changing phones or clearing browser data.</p><button onclick="backup()">Export backup</button><button class="alt" onclick="document.getElementById('file').click()">Import backup</button><input id="file" type="file" accept="application/json" hidden onchange="restore(event)"></div>
+</section>
+<section id="maintenance" class="hide"><div class="card"><h2>🗓 Maintenance planner</h2><p class="small muted">Set your current odometer and track maintenance intervals. Verify intervals against the correct Harley-Davidson service manual for your exact model.</p>
+<label>Current odometer (miles)</label><input id="currentMiles" type="number" inputmode="numeric" placeholder="Enter current mileage"><button onclick="saveMiles()">Save mileage</button><div id="maintenanceList"></div>
+<h3>Add maintenance item</h3><label>Task</label><input id="maintName" placeholder="e.g. Engine oil and filter"><label>Interval (miles, optional)</label><input id="maintInterval" type="number" placeholder="e.g. 2500"><label>Last completed at mileage</label><input id="maintLast" type="number" placeholder="Odometer reading"><button onclick="addMaintenance()">Add to schedule</button></div></section>
+<section id="service" class="hide"><div class="card"><h2>🔧 Service log</h2><label>Date</label><input id="date" type="date"><label>Odometer</label><input id="odo" type="number" value="78000"><label>Job / repair</label><input id="serviceTitle" value="Fuel-pressure regulator inspection"><label>Status</label><select id="status"><option>In progress</option><option>Not started</option><option>Complete</option><option>Needs follow-up</option></select><label>Work notes</label><textarea id="notes">Fuel leak at regulator base where it enters EFI body. Do not energize pump, crank, or start until repaired and verified dry.</textarea><button onclick="saveService()">Save service record</button><div id="services"></div><button class="alt" onclick="window.print()">Print service sheet</button></div></section>
+<section id="efi" class="hide"><div class="card"><h2>⚡ EFI diagnostic center</h2><p class="small muted">Record readings and test results. Use the factory service manual for test procedures and specifications; do not guess fuel-pressure or electrical limits.</p><label>Test / component</label><input id="efiName" placeholder="e.g. Fuel pressure test"><label>Reading / result</label><input id="efiResult" placeholder="Value and units"><label>Expected specification / source</label><input id="efiSpec" placeholder="Manual page or verified spec"><label>Notes</label><textarea id="efiNotes"></textarea><button onclick="addEfi()">Save diagnostic</button><div id="efiHistory"></div></div>
+<div class="card"><h2>Diagnostic history</h2><div id="diagnostics"></div><label>Quick test name</label><input id="testname" placeholder="e.g. Battery resting voltage"><label>Reading / result</label><input id="result" placeholder="e.g. 12.7 V"><label>Notes</label><textarea id="testnotes"></textarea><button onclick="addTest()">Save test result</button></div></section>
+<section id="parts" class="hide"><div class="card"><h2>⚙ Parts catalog</h2><p class="small muted">Track part number, seller, cost, status and notes.</p><div id="partslist"></div><label>Part / item</label><input id="partname"><label>Part number / notes</label><input id="partnotes"><label>Seller</label><input id="seller"><label>Cost</label><input id="cost" type="number" step=".01"><label>Status</label><select id="partstatus"><option>Not installed</option><option>Installed</option><option>Purchased</option><option>Completed</option></select><button onclick="addPart()">Add part</button></div></section>
+<section id="rebuild" class="hide"><div class="card"><h2>🔩 Engine rebuild tracker</h2><p class="small muted">Record measurements and machine-shop information for planning. Confirm all limits and procedures using the factory manual and component manufacturers.</p><label>Component / measurement</label><input id="rebuildName" placeholder="e.g. Cylinder bore front"><label>Measured value</label><input id="rebuildValue" placeholder="Value and units"><label>Specification / tolerance</label><input id="rebuildSpec" placeholder="Verified manual specification"><label>Notes / machine work</label><textarea id="rebuildNotes"></textarea><button onclick="addRebuild()">Save measurement</button><div id="rebuildHistory"></div></div></section>
+<section id="costs" class="hide"><div class="card"><h2>💰 Expense tracker</h2><h2 id="grand">$0</h2><div id="expenses"></div><label>Expense description</label><input id="expname"><label>Amount</label><input id="expamount" type="number" step=".01"><button onclick="addExpense()">Add expense</button></div></section>
+</main>
+<nav><button class="on" onclick="tab('home',this)">⌂ Home</button><button onclick="tab('maintenance',this)">🗓 Maint.</button><button onclick="tab('service',this)">🔧 Service</button><button onclick="tab('efi',this)">⚡ EFI</button><button onclick="tab('parts',this)">⚙ Parts</button><button onclick="tab('rebuild',this)">🔩 Build</button><button onclick="tab('costs',this)">$</button></nav>
+<script>
+const K='harleyGarageData',TEXT_KEY='harleyGarageTextScale';
+let scale=Number(localStorage.getItem(TEXT_KEY))||1;scale=Math.max(.9,Math.min(1.5,scale));document.documentElement.style.setProperty('--scale',scale);
+function adjustText(n){scale=Math.max(.9,Math.min(1.5,Math.round((scale+n)*10)/10));localStorage.setItem(TEXT_KEY,scale);document.documentElement.style.setProperty('--scale',scale)}
+function resetText(){scale=1;localStorage.setItem(TEXT_KEY,1);document.documentElement.style.setProperty('--scale',1)}
+const initial={purchase:0,registration:0,services:[{title:'Service 001 — Fuel-pressure regulator inspection',status:'Not started',date:'',odo:'',notes:''}],checks:['Ignition OFF; disconnect battery as directed by service manual.','Relieve fuel pressure using factory service-manual procedure.','Inspect regulator bore, sealing grooves, and regulator body.','Verify regulator and seal-kit part numbers and seal placement.','Replace damaged seals using fuel-compatible lubricant.','Reinstall without pinching or rolling seals.','Reassemble using verified factory torque specifications.','Verify system is completely dry before any operation.'],done:[],diagnostics:[],parts:[],extra:[],maintenance:[],rebuild:[],currentMiles:78000,efi:[]};
+let d;try{d=JSON.parse(localStorage.getItem(K))||initial}catch(e){d=initial}
+for(const k of Object.keys(initial))if(d[k]===undefined)d[k]=initial[k];
+function persist(){localStorage.setItem(K,JSON.stringify(d));render()}
+function tab(id,b){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on');else{let x=[...document.querySelectorAll('nav button')].find(n=>n.getAttribute('onclick').includes("'"+id+"'"));if(x)x.classList.add('on')}window.scrollTo({top:0,behavior:'smooth'})}
+function money(n){return n==null?'Pending':'$'+Number(n).toFixed(2)}
+function total(){return (Number(d.purchase)||0)+(Number(d.registration)||0)+d.parts.reduce((a,p)=>a+(Number(p[2])||0),0)+d.extra.reduce((a,x)=>a+(Number(x.amount)||0),0)}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+let done=d.done.length,all=d.checks.length,pct=all?Math.round(done/all*100):0;
+document.getElementById('homeProgress').textContent=done+' of '+all+' fuel-regulator checklist items completed ('+pct+'%)';document.getElementById('homeBar').style.width=pct+'%';
+document.getElementById('total').textContent=money(total());document.getElementById('grand').textContent=money(total());document.getElementById('pc').textContent=d.parts.length;document.getElementById('sc').textContent=d.services.length;document.getElementById('dc').textContent=d.diagnostics.length+d.efi.length;
+document.getElementById('recentService').innerHTML=d.services.length?d.services.slice(-3).reverse().map(s=>`<div class="item"><b>${safe(s.title)}</b><div class="small muted">${safe(s.date)} · ${safe(s.odo)} mi · ${safe(s.status)}</div></div>`).join(''):'No service entries yet.';
+document.getElementById('services').innerHTML=d.services.map(s=>`<div class="item"><b>${safe(s.title)}</b><div class="small muted">${safe(s.date)} · ${safe(s.odo)} mi · ${safe(s.status)}</div><p>${safe(s.notes)}</p></div>`).join('');
+document.getElementById('partslist').innerHTML=d.parts.map((p,i)=>`<div class="item"><b>${safe(p[0])}</b><div class="small muted">${safe(p[4]||'')} · ${safe(p[1])} · ${money(p[2])} · ${safe(p[3])}</div><button class="alt" onclick="changePart(${i})">Edit status / cost</button></div>`).join('');
+document.getElementById('diagnostics').innerHTML=d.diagnostics.map(x=>`<div class="item"><b>${safe(x.name)}</b><br>${safe(x.result)}<p class="small muted">${safe(x.notes)}</p></div>`).join('');
+document.getElementById('efiHistory').innerHTML=d.efi.map(x=>`<div class="item"><b>${safe(x.name)}</b><br>${safe(x.result)}<div class="small muted">Spec: ${safe(x.spec)}</div><p>${safe(x.notes)}</p></div>`).join('');
+document.getElementById('rebuildHistory').innerHTML=d.rebuild.map(x=>`<div class="item"><b>${safe(x.name)}</b><br>${safe(x.value)}<div class="small muted">Specification: ${safe(x.spec)}</div><p>${safe(x.notes)}</p></div>`).join('');
+let m=d.maintenance.map((x,i)=>{let due=x.interval&&x.last!==null&&x.last!==''?Number(x.last)+Number(x.interval):null;let left=due===null?null:due-Number(d.currentMiles||0);let state=left===null?'No interval set':left<=0?'DUE / VERIFY':left<=250?'Coming up':'On schedule';return `<div class="item"><b>${safe(x.name)}</b><div class="small muted">Every ${x.interval||'—'} miles · Last: ${x.last||'not recorded'} · Due at: ${due??'—'}</div><p>${state}${left!==null?' · '+Math.max(left,0)+' miles remaining':''}</p><button class="alt" onclick="completeMaintenance(${i})">Mark done at current mileage</button></div>`}).join('');
+document.getElementById('maintenanceList').innerHTML=m||'<p class="muted">No maintenance items added yet.</p>';
+document.getElementById('expenses').innerHTML=`<p>Motorcycle purchase: ${money(d.purchase)}</p><p>Registration: ${money(d.registration)}</p>`+d.parts.map(p=>`<div class="item">${safe(p[0])} — ${money(p[2])}</div>`).join('')+d.extra.map(x=>`<div class="item">${safe(x.name)} — ${money(x.amount)}</div>`).join('');
+}
+function saveMiles(){d.currentMiles=Number(document.getElementById('currentMiles').value)||0;persist()}
+function addMaintenance(){let n=maintName.value.trim();if(!n)return;d.maintenance.push({name:n,interval:maintInterval.value?Number(maintInterval.value):null,last:maintLast.value?Number(maintLast.value):null});maintName.value=maintInterval.value=maintLast.value='';persist()}
+function completeMaintenance(i){d.maintenance[i].last=Number(d.currentMiles)||0;persist()}
+function saveService(){let s={title:serviceTitle.value.trim()||'Service job',date:date.value,odo:odo.value,status:status.value,notes:notes.value};d.services.push(s);persist();alert('Service record saved.')}
+function addTest(){if(!testname.value.trim())return;d.diagnostics.unshift({name:testname.value,result:result.value,notes:testnotes.value});testname.value=result.value=testnotes.value='';persist()}
+function addEfi(){if(!efiName.value.trim())return;d.efi.unshift({name:efiName.value,result:efiResult.value,spec:efiSpec.value,notes:efiNotes.value});efiName.value=efiResult.value=efiSpec.value=efiNotes.value='';persist()}
+function addRebuild(){if(!rebuildName.value.trim())return;d.rebuild.unshift({name:rebuildName.value,value:rebuildValue.value,spec:rebuildSpec.value,notes:rebuildNotes.value});rebuildName.value=rebuildValue.value=rebuildSpec.value=rebuildNotes.value='';persist()}
+function addPart(){if(!partname.value.trim())return;d.parts.push([partname.value,seller.value,cost.value===''?null:Number(cost.value),partstatus.value,partnotes.value]);partname.value=seller.value=cost.value=partnotes.value='';persist()}
+function changePart(i){let p=d.parts[i],s=prompt('Status:',p[3]);if(s!==null)p[3]=s;let c=prompt('Cost (blank if unknown):',p[2]??'');if(c!==null)p[2]=c===''?null:Number(c);persist()}
+function addExpense(){if(!expname.value.trim()||expamount.value==='')return;d.extra.push({name:expname.value,amount:Number(expamount.value)});expname.value=expamount.value='';persist()}
+function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.href=u;a.download='my-harley-garage-backup.json';a.click();URL.revokeObjectURL(u)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||typeof x!=='object')throw Error();d={...initial,...x};persist();alert('Backup restored')}catch(z){alert('Invalid backup file')}};r.readAsText(f)}
+document.getElementById('currentMiles').value=d.currentMiles||78000;
+render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js');
+</script></body></html>
