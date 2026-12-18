@@ -51,6 +51,10 @@ nav button.on{color:#ff9259;background:#292d31;border-radius:9px}
 </div></div>
 <div class="card warning"><b>⚠ Fuel safety reminder</b><p class="small">Do not energize the fuel pump, crank, or start the motorcycle while a fuel leak is present. Verify the system is dry before operation.</p></div>
 <div class="card"><h2>Quick access</h2><div class="quick"><button onclick="tab('maintenance')">🗓 Maintenance</button><button onclick="tab('efi')">⚡ EFI diagnostics</button><button onclick="tab('parts')">⚙ Parts catalog</button><button onclick="tab('rebuild')">🔩 Engine rebuild</button><button onclick="tab('service')">🔧 Service log</button><button onclick="tab('costs')">💰 Expenses</button></div></div>
+<div class="card"><h2>🏍 Ride & trip log</h2><div class="grid">
+<div class="stat"><span class="stat-label">Miles recorded</span><b id="rideMiles">0</b></div>
+<div class="stat"><span class="stat-label">Rides saved</span><b id="rideCount">0</b></div></div>
+<button onclick="tab('rides')">Open ride tracker</button><button class="alt" onclick="tab('fuel')">Fuel log</button></div>
 <div class="card"><h2>Maintenance progress</h2><div id="homeProgress" class="muted small">Checklist progress</div><div class="progress"><div id="homeBar"></div></div><p class="small muted">Track maintenance intervals in the planner. Confirm intervals against the correct Harley-Davidson service manual.</p></div>
 <div class="card"><h2>Recent service</h2><div id="recentService">No service entries yet.</div><button onclick="tab('service')">Open service log</button></div>
 <div class="card"><h2>💾 Backup & restore</h2><p class="small muted">Records are stored in this browser on this phone. Export a backup regularly, especially before changing phones or clearing browser data.</p><button onclick="backup()">Export backup</button><button class="alt" onclick="document.getElementById('file').click()">Import backup</button><input id="file" type="file" accept="application/json" hidden onchange="restore(event)"></div>
@@ -58,6 +62,26 @@ nav button.on{color:#ff9259;background:#292d31;border-radius:9px}
 <section id="maintenance" class="hide"><div class="card"><h2>🗓 Maintenance planner</h2><p class="small muted">Set your current odometer and track maintenance intervals. Verify intervals against the correct Harley-Davidson service manual for your exact model.</p>
 <label>Current odometer (miles)</label><input id="currentMiles" type="number" inputmode="numeric" placeholder="Enter current mileage"><button onclick="saveMiles()">Save mileage</button><div id="maintenanceList"></div>
 <h3>Add maintenance item</h3><label>Task</label><input id="maintName" placeholder="e.g. Engine oil and filter"><label>Interval (miles, optional)</label><input id="maintInterval" type="number" placeholder="e.g. 2500"><label>Last completed at mileage</label><input id="maintLast" type="number" placeholder="Odometer reading"><button onclick="addMaintenance()">Add to schedule</button></div></section>
+<section id="rides" class="hide"><div class="card"><h2>🏍 Ride tracker</h2>
+<p class="small muted">Manual odometer readings are your reliable mileage record. GPS recording works while this page stays open and location permission is allowed. Never operate the phone while riding.</p>
+<label>Ride date</label><input id="rideDate" type="date">
+<label>Starting odometer (miles)</label><input id="rideStartOdo" type="number" inputmode="decimal">
+<label>Starting location</label><input id="rideStartPlace" placeholder="Town or starting point">
+<label>Destination</label><input id="rideEndPlace" placeholder="Destination">
+<label>Trip notes</label><textarea id="rideNotes" placeholder="Route, weather, riding notes..."></textarea>
+<div class="quick"><button onclick="startRideGPS()">▶ Start GPS recording</button><button class="alt" onclick="addRideStop()">＋ Add stop</button></div>
+<div id="gpsStatus" class="small muted">GPS is not recording.</div><div id="rideStops" class="small muted"></div>
+<label>Ending odometer (miles)</label><input id="rideEndOdo" type="number" inputmode="decimal">
+<button onclick="saveRide()">Save completed ride</button><button class="alt" onclick="openRideDirections()">Open route in Google Maps</button>
+<div id="rideHistory"></div></div></section>
+<section id="fuel" class="hide"><div class="card"><h2>⛽ Fuel log</h2>
+<p class="small muted">For useful MPG estimates, record consecutive fill-ups and use the same fill method.</p>
+<label>Date</label><input id="fuelDate" type="date"><label>Odometer at fill-up (miles)</label><input id="fuelOdo" type="number" inputmode="decimal">
+<label>Gallons added</label><input id="fuelGallons" type="number" step="0.001" inputmode="decimal">
+<label>Price per gallon ($)</label><input id="fuelPrice" type="number" step="0.001" inputmode="decimal">
+<label>Fuel station / location</label><input id="fuelStation" placeholder="Station name or town">
+<label>Notes</label><textarea id="fuelNotes" placeholder="Fuel grade, conditions..."></textarea>
+<button onclick="saveFuel()">Save fill-up</button><div id="fuelHistory"></div></div></section>
 <section id="service" class="hide"><div class="card"><h2>🔧 Service log</h2><label>Date</label><input id="date" type="date"><label>Odometer</label><input id="odo" type="number" value="78000"><label>Job / repair</label><input id="serviceTitle" value="Fuel-pressure regulator inspection"><label>Status</label><select id="status"><option>In progress</option><option>Not started</option><option>Complete</option><option>Needs follow-up</option></select><label>Work notes</label><textarea id="notes">Fuel leak at regulator base where it enters EFI body. Do not energize pump, crank, or start until repaired and verified dry.</textarea><button onclick="saveService()">Save service record</button><div id="services"></div><button class="alt" onclick="window.print()">Print service sheet</button></div></section>
 <section id="efi" class="hide"><div class="card"><h2>⚡ EFI diagnostic center</h2><p class="small muted">Record readings and test results. Use the factory service manual for test procedures and specifications; do not guess fuel-pressure or electrical limits.</p><label>Test / component</label><input id="efiName" placeholder="e.g. Fuel pressure test"><label>Reading / result</label><input id="efiResult" placeholder="Value and units"><label>Expected specification / source</label><input id="efiSpec" placeholder="Manual page or verified spec"><label>Notes</label><textarea id="efiNotes"></textarea><button onclick="addEfi()">Save diagnostic</button><div id="efiHistory"></div></div>
 <div class="card"><h2>Diagnostic history</h2><div id="diagnostics"></div><label>Quick test name</label><input id="testname" placeholder="e.g. Battery resting voltage"><label>Reading / result</label><input id="result" placeholder="e.g. 12.7 V"><label>Notes</label><textarea id="testnotes"></textarea><button onclick="addTest()">Save test result</button></div></section>
@@ -65,15 +89,16 @@ nav button.on{color:#ff9259;background:#292d31;border-radius:9px}
 <section id="rebuild" class="hide"><div class="card"><h2>🔩 Engine rebuild tracker</h2><p class="small muted">Record measurements and machine-shop information for planning. Confirm all limits and procedures using the factory manual and component manufacturers.</p><label>Component / measurement</label><input id="rebuildName" placeholder="e.g. Cylinder bore front"><label>Measured value</label><input id="rebuildValue" placeholder="Value and units"><label>Specification / tolerance</label><input id="rebuildSpec" placeholder="Verified manual specification"><label>Notes / machine work</label><textarea id="rebuildNotes"></textarea><button onclick="addRebuild()">Save measurement</button><div id="rebuildHistory"></div></div></section>
 <section id="costs" class="hide"><div class="card"><h2>💰 Expense tracker</h2><h2 id="grand">$0</h2><div id="expenses"></div><label>Expense description</label><input id="expname"><label>Amount</label><input id="expamount" type="number" step=".01"><button onclick="addExpense()">Add expense</button></div></section>
 </main>
-<nav><button class="on" onclick="tab('home',this)">⌂ Home</button><button onclick="tab('maintenance',this)">🗓 Maint.</button><button onclick="tab('service',this)">🔧 Service</button><button onclick="tab('efi',this)">⚡ EFI</button><button onclick="tab('parts',this)">⚙ Parts</button><button onclick="tab('rebuild',this)">🔩 Build</button><button onclick="tab('costs',this)">$</button></nav>
+<nav><button class="on" onclick="tab('home',this)">⌂ Home</button><button onclick="tab('maintenance',this)">🗓 Maint.</button><button onclick="tab('rides',this)">🏍 Rides</button><button onclick="tab('fuel',this)">⛽ Fuel</button><button onclick="tab('service',this)">🔧 Service</button><button onclick="tab('efi',this)">⚡ EFI</button><button onclick="tab('parts',this)">⚙ Parts</button><button onclick="tab('rebuild',this)">🔩 Build</button><button onclick="tab('costs',this)">$</button></nav>
 <script>
 const K='harleyGarageData',TEXT_KEY='harleyGarageTextScale';
 let scale=Number(localStorage.getItem(TEXT_KEY))||1;scale=Math.max(.9,Math.min(1.5,scale));document.documentElement.style.setProperty('--scale',scale);
 function adjustText(n){scale=Math.max(.9,Math.min(1.5,Math.round((scale+n)*10)/10));localStorage.setItem(TEXT_KEY,scale);document.documentElement.style.setProperty('--scale',scale)}
 function resetText(){scale=1;localStorage.setItem(TEXT_KEY,1);document.documentElement.style.setProperty('--scale',1)}
-const initial={purchase:0,registration:0,services:[{title:'Service 001 — Fuel-pressure regulator inspection',status:'Not started',date:'',odo:'',notes:''}],checks:['Ignition OFF; disconnect battery as directed by service manual.','Relieve fuel pressure using factory service-manual procedure.','Inspect regulator bore, sealing grooves, and regulator body.','Verify regulator and seal-kit part numbers and seal placement.','Replace damaged seals using fuel-compatible lubricant.','Reinstall without pinching or rolling seals.','Reassemble using verified factory torque specifications.','Verify system is completely dry before any operation.'],done:[],diagnostics:[],parts:[],extra:[],maintenance:[],rebuild:[],currentMiles:78000,efi:[]};
+const initial={purchase:0,registration:0,services:[{title:'Service 001 — Fuel-pressure regulator inspection',status:'Not started',date:'',odo:'',notes:''}],checks:['Ignition OFF; disconnect battery as directed by service manual.','Relieve fuel pressure using factory service-manual procedure.','Inspect regulator bore, sealing grooves, and regulator body.','Verify regulator and seal-kit part numbers and seal placement.','Replace damaged seals using fuel-compatible lubricant.','Reinstall without pinching or rolling seals.','Reassemble using verified factory torque specifications.','Verify system is completely dry before any operation.'],done:[],diagnostics:[],parts:[],extra:[],maintenance:[],rebuild:[],currentMiles:78000,efi:[],trips:[],fuel:[]};
 let d;try{d=JSON.parse(localStorage.getItem(K))||initial}catch(e){d=initial}
 for(const k of Object.keys(initial))if(d[k]===undefined)d[k]=initial[k];
+if(!Array.isArray(d.trips))d.trips=[];if(!Array.isArray(d.fuel))d.fuel=[];
 function persist(){localStorage.setItem(K,JSON.stringify(d));render()}
 function tab(id,b){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on');else{let x=[...document.querySelectorAll('nav button')].find(n=>n.getAttribute('onclick').includes("'"+id+"'"));if(x)x.classList.add('on')}window.scrollTo({top:0,behavior:'smooth'})}
 function money(n){return n==null?'Pending':'$'+Number(n).toFixed(2)}
@@ -82,6 +107,10 @@ function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 function render(){
 let done=d.done.length,all=d.checks.length,pct=all?Math.round(done/all*100):0;
 document.getElementById('homeProgress').textContent=done+' of '+all+' fuel-regulator checklist items completed ('+pct+'%)';document.getElementById('homeBar').style.width=pct+'%';
+document.getElementById('rideMiles').textContent=d.trips.reduce((sum,t)=>sum+Math.max(0,Number(t.miles)||0),0).toFixed(1);
+document.getElementById('rideCount').textContent=d.trips.length;
+document.getElementById('rideHistory').innerHTML=d.trips.slice().reverse().map(t=>`<div class="item"><b>${safe(t.date)} · ${safe(t.startPlace)} → ${safe(t.endPlace)}</b><div class="small muted">${safe(t.miles)} miles · Odometer ${safe(t.startOdo)}–${safe(t.endOdo)}</div><p>${safe(t.notes)}</p><p class="small muted">${(t.stops||[]).map(s=>safe(s.label)).join(' · ')}</p></div>`).join('')||'<p class="muted">No rides saved yet.</p>';
+document.getElementById('fuelHistory').innerHTML=d.fuel.slice().reverse().map((f)=>{let ix=d.fuel.indexOf(f),prior=d.fuel[ix-1],miles=prior?Number(f.odo)-Number(prior.odo):null,mpg=miles!==null&&Number(f.gallons)>0?miles/Number(f.gallons):null;return `<div class="item"><b>${safe(f.date)} · ${safe(f.station)}</b><div class="small muted">${safe(f.gallons)} gal · ${money(Number(f.gallons)*Number(f.price))} · Odometer ${safe(f.odo)}</div><p>${mpg!==null&&mpg>0?mpg.toFixed(1)+' MPG since previous fill-up':'MPG available after next recorded fill-up'}</p></div>`}).join('')||'<p class="muted">No fuel purchases recorded yet.</p>';
 document.getElementById('total').textContent=money(total());document.getElementById('grand').textContent=money(total());document.getElementById('pc').textContent=d.parts.length;document.getElementById('sc').textContent=d.services.length;document.getElementById('dc').textContent=d.diagnostics.length+d.efi.length;
 document.getElementById('recentService').innerHTML=d.services.length?d.services.slice(-3).reverse().map(s=>`<div class="item"><b>${safe(s.title)}</b><div class="small muted">${safe(s.date)} · ${safe(s.odo)} mi · ${safe(s.status)}</div></div>`).join(''):'No service entries yet.';
 document.getElementById('services').innerHTML=d.services.map(s=>`<div class="item"><b>${safe(s.title)}</b><div class="small muted">${safe(s.date)} · ${safe(s.odo)} mi · ${safe(s.status)}</div><p>${safe(s.notes)}</p></div>`).join('');
@@ -93,6 +122,45 @@ let m=d.maintenance.map((x,i)=>{let due=x.interval&&x.last!==null&&x.last!==''?N
 document.getElementById('maintenanceList').innerHTML=m||'<p class="muted">No maintenance items added yet.</p>';
 document.getElementById('expenses').innerHTML=`<p>Motorcycle purchase: ${money(d.purchase)}</p><p>Registration: ${money(d.registration)}</p>`+d.parts.map(p=>`<div class="item">${safe(p[0])} — ${money(p[2])}</div>`).join('')+d.extra.map(x=>`<div class="item">${safe(x.name)} — ${money(x.amount)}</div>`).join('');
 }
+
+let gpsWatch=null,activeRidePoints=[],activeRideStops=[];
+function startRideGPS(){
+ if(!navigator.geolocation){gpsStatus.textContent='GPS is not available in this browser.';return}
+ if(gpsWatch!==null){gpsStatus.textContent='GPS recording is already active.';return}
+ activeRidePoints=[];activeRideStops=[];gpsStatus.textContent='Requesting location permission…';
+ gpsWatch=navigator.geolocation.watchPosition(pos=>{
+  activeRidePoints.push({lat:pos.coords.latitude,lng:pos.coords.longitude,at:new Date().toISOString(),accuracy:pos.coords.accuracy});
+  gpsStatus.textContent='GPS recording · '+activeRidePoints.length+' points · approx. '+Math.round(pos.coords.accuracy)+' m accuracy. Keep this page open.';
+ },err=>{gpsStatus.textContent='GPS error: '+err.message+'. Manual ride entry is still available.';},
+ {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
+function addRideStop(){
+ const label=prompt('Stop name or description:');if(!label)return;
+ if(navigator.geolocation)navigator.geolocation.getCurrentPosition(pos=>activeRideStops.push({label,lat:pos.coords.latitude,lng:pos.coords.longitude}),()=>activeRideStops.push({label}),{enableHighAccuracy:true,timeout:10000});
+ else activeRideStops.push({label});
+ rideStops.textContent='Stops: '+activeRideStops.map(s=>s.label).join(' · ');
+}
+function saveRide(){
+ const start=Number(rideStartOdo.value),end=Number(rideEndOdo.value);
+ if(!rideStartOdo.value||!rideEndOdo.value||end<start){alert('Enter valid starting and ending odometer readings.');return}
+ if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}
+ d.trips.push({date:rideDate.value||new Date().toISOString().slice(0,10),startOdo:start,endOdo:end,miles:Math.round((end-start)*10)/10,startPlace:rideStartPlace.value||'Start not entered',endPlace:rideEndPlace.value||'Destination not entered',notes:rideNotes.value,stops:activeRideStops,points:activeRidePoints});
+ d.currentMiles=end;activeRidePoints=[];activeRideStops=[];gpsStatus.textContent='Ride saved. GPS recording stopped.';rideStops.textContent='';persist();alert('Ride saved on this phone.');
+}
+function openRideDirections(){
+ const dest=rideEndPlace.value.trim();if(!dest){alert('Enter a destination first.');return}
+ const origin=rideStartPlace.value.trim();
+ window.open('https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(dest)+'&travelmode=driving','_blank');
+}
+function saveFuel(){
+ const odoValue=Number(fuelOdo.value),gallons=Number(fuelGallons.value),price=Number(fuelPrice.value);
+ if(!fuelOdo.value||gallons<=0||price<0){alert('Enter a valid odometer, gallons and price.');return}
+ const last=d.fuel.length?d.fuel[d.fuel.length-1]:null;
+ if(last&&odoValue<Number(last.odo)){alert('This odometer reading is lower than the previous fill-up. Check it.');return}
+ d.fuel.push({date:fuelDate.value||new Date().toISOString().slice(0,10),odo:odoValue,gallons,price,station:fuelStation.value||'Station not entered',notes:fuelNotes.value});
+ d.currentMiles=odoValue;fuelOdo.value=fuelGallons.value=fuelPrice.value=fuelStation.value=fuelNotes.value='';persist();alert('Fuel fill-up saved.');
+}
+
 function saveMiles(){d.currentMiles=Number(document.getElementById('currentMiles').value)||0;persist()}
 function addMaintenance(){let n=maintName.value.trim();if(!n)return;d.maintenance.push({name:n,interval:maintInterval.value?Number(maintInterval.value):null,last:maintLast.value?Number(maintLast.value):null});maintName.value=maintInterval.value=maintLast.value='';persist()}
 function completeMaintenance(i){d.maintenance[i].last=Number(d.currentMiles)||0;persist()}
